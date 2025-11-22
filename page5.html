@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment | NYOTA FUNDS</title>
+<style>
+  body { font-family:Arial, sans-serif; background:#f0f4f7; padding:20px; margin:0; }
+  .step { text-align:center; font-weight:bold; margin-bottom:10px; }
+  h2 { text-align:center; color:#2c3e50; }
+  .instructions { background:#fff3cd; padding:15px 20px; border-left:5px solid #ffecb5; margin:15px 0; border-radius:10px; }
+  form { display:flex; flex-direction:column; max-width:400px; margin:0 auto; }
+  input { padding:12px; margin:10px 0; font-size:16px; border-radius:8px; border:1px solid #ccc; }
+  .buttons { display:flex; justify-content:space-between; margin-top:10px; }
+  button { padding:12px 20px; font-size:16px; border:none; border-radius:8px; cursor:pointer; }
+  .back { background:#95a5a6; color:white; }
+  .back:hover { background:#7f8c8d; }
+  .submit { background:#27ae60; color:white; }
+  .submit:hover { background:#1e8449; }
+  .support { margin-top:10px; text-align:center; }
+  .support a { background:#25d366; color:white; padding:10px 15px; border-radius:8px; text-decoration:none; }
+</style>
+</head>
+<body>
+
+  <div class="step">Step 4 of 5</div>
+  <h2>Complete Your Registration Payment</h2>
+
+  <div class="instructions">
+    <p>Please pay your registration fee via MPesa to the number below:</p>
+    <p><strong>Phone Number:</strong> 0702448518</p>
+    <p><strong>Name:</strong> JOHN CHUMO</p>
+    <p>After payment, fill in the details below for confirmation.</p>
+    <p><strong>Selected Fee:</strong> <span id="fee"></span> | <strong>Award Amount:</strong> <span id="award"></span></p>
+  </div>
+
+  <form id="paymentForm">
+    <input type="text" name="senderName" placeholder="Sender Name (as in MPesa)" required>
+    <input type="tel" name="phone" placeholder="Phone Number used for payment" required>
+    <input type="text" name="transactionId" placeholder="MPesa Transaction ID" required>
+    <div class="buttons">
+      <button type="button" class="back" onclick="location.href='page4.html'">Back</button>
+      <button type="submit" class="submit">Submit Payment Details</button>
+    </div>
+  </form>
+
+  <div class="support">
+    <a href="https://wa.me/message/4XJFZPDSW4KUE1" target="_blank">Contact Support via WhatsApp</a>
+  </div>
+
+<script>
+  // Display selected fee and award
+  document.getElementById('fee').textContent = localStorage.getItem('registrationFee') ? 'Ksh ' + localStorage.getItem('registrationFee') : '';
+  document.getElementById('award').textContent = localStorage.getItem('Amount You Receive') ? 'Ksh ' + localStorage.getItem('Amount You Receive') : '';
+
+  const form = document.getElementById('paymentForm');
+  form.senderName.value = localStorage.getItem('senderName') || '';
+  form.phone.value = localStorage.getItem('paymentPhone') || '';
+  form.transactionId.value = localStorage.getItem('transactionId') || '';
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+
+    const userData = {
+      fullName: localStorage.getItem('fullName'),
+      phone: localStorage.getItem('phone'),
+      age: localStorage.getItem('age'),
+      location: localStorage.getItem('location'),
+      purpose: localStorage.getItem('purpose'),
+      registrationFee: localStorage.getItem('registrationFee'),
+      awardAmount: localStorage.getItem('Amount You Receive'),
+      transactionId: this.transactionId.value,
+      senderName: this.senderName.value,
+      paymentPhone: this.phone.value,
+      dateTime: new Date().toLocaleString(),
+      status: 'Pending'
+    };
+
+    // Save to localStorage
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+    users.push(userData);
+    localStorage.setItem('users', JSON.stringify(users));
+
+    // Notify admin via WhatsApp automatically
+    const adminPhone = "254103147454"; // Replace with your admin phone number
+    const message = `New submission from ${userData.fullName}, Phone: ${userData.phone}, Award: Ksh ${userData.awardAmount}. Check admin panel.`;
+    window.open(`https://wa.me/${adminPhone}?text=${encodeURIComponent(message)}`, '_blank');
+
+    alert(`Thank you, ${userData.senderName}! Your payment of Ksh ${userData.registrationFee} has been submitted. You will receive your Award after verification.`);
+
+    // Redirect to Page 6
+    window.location.href = 'page6.html';
+  });
+</script>
+
+</body>
+</html>

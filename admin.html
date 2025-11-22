@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NYOTA FUNDS Admin Panel</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#f0f4f7; padding:20px; margin:0; }
+  h2 { text-align:center; color:#2c3e50; margin-bottom:20px; }
+  .logout { background:#e74c3c; color:white; border:none; padding:10px 15px; border-radius:8px; cursor:pointer; margin-bottom:15px; }
+  .notification { background:#ffeaa7; padding:10px 15px; border-radius:8px; margin-bottom:15px; font-weight:bold; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { border:1px solid #ccc; padding:10px; text-align:center; font-size:14px; }
+  th { background:#3498db; color:white; }
+  select { padding:5px 8px; border-radius:6px; border:1px solid #ccc; }
+  button.notify { background:#27ae60; color:white; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<h2>NYOTA FUNDS Admin Panel</h2>
+<button class="logout" onclick="logout()">Logout</button>
+
+<div id="notifications"></div>
+
+<p>Total Submissions: <span id="totalUsers">0</span></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Full Name</th>
+      <th>Phone</th>
+      <th>Age</th>
+      <th>Location</th>
+      <th>Purpose</th>
+      <th>Registration Fee</th>
+      <th>Award Amount</th>
+      <th>Transaction ID</th>
+      <th>Sender Name</th>
+      <th>Payment Phone</th>
+      <th>Date/Time</th>
+      <th>Status</th>
+      <th>Change Status</th>
+      <th>Notify User</th>
+    </tr>
+  </thead>
+  <tbody id="usersTableBody"></tbody>
+</table>
+
+<script>
+  // Check login
+  if(localStorage.getItem('adminLoggedIn') !== 'true'){
+    alert("You must login first!");
+    window.location.href = 'admin-login.html';
+  }
+
+  function logout(){
+    localStorage.removeItem('adminLoggedIn');
+    window.location.href = 'admin-login.html';
+  }
+
+  const tableBody = document.getElementById('usersTableBody');
+  const notificationsDiv = document.getElementById('notifications');
+  let users = JSON.parse(localStorage.getItem('users')) || [];
+  document.getElementById('totalUsers').textContent = users.length;
+
+  function showNotifications() {
+    notificationsDiv.innerHTML = '';
+    const newUsers = users.filter(u => !u.status || u.status === 'Pending');
+    if(newUsers.length > 0){
+      const notif = document.createElement('div');
+      notif.className = 'notification';
+      notif.textContent = `You have ${newUsers.length} new submission(s) pending review.`;
+      notificationsDiv.appendChild(notif);
+    }
+  }
+
+  function updateStatus(index, status){
+    users[index].status = status;
+    localStorage.setItem('users', JSON.stringify(users));
+    tableBody.rows[index].cells[12].textContent = status;
+    showNotifications();
+  }
+
+  function notifyUser(index){
+    const user = users[index];
+    if(!user.phone) return alert("No phone number available for WhatsApp notification.");
+    
+    let message = '';
+    if(user.status === 'Approved'){
+      message = `Congratulations ${user.fullName}! Your NYOTA FUNDS Award of Ksh ${user.awardAmount} has been approved.`;
+    } else if(user.status === 'Rejected'){
+      message = `Hello ${user.fullName}, your NYOTA FUNDS Award submission has been rejected. Please contact support for assistance.`;
+    } else {
+      message = `Hello ${user.fullName}, your NYOTA FUNDS Award submission status is now Pending.`;
+    }
+
+    window.open(`https://wa.me/254${user.phone}?text=${encodeURIComponent(message)}`, '_blank');
+  }
+
+  // Populate table
+  users.forEach((user, index) => {
+    const row = tableBody.insertRow();
+    row.innerHTML = `
+      <td>${index+1}</td>
+      <td>${user.fullName}</td>
+      <td>${user.phone}</td>
+      <td>${user.age}</td>
+      <td>${user.location}</td>
+      <td>${user.purpose}</td>
+      <td>${user.registrationFee}</td>
+      <td>${user.awardAmount}</td>
+      <td>${user.transactionId}</td>
+      <td>${user.senderName}</td>
+      <td>${user.paymentPhone}</td>
+      <td>${user.dateTime}</td>
+      <td>${user.status || 'Pending'}</td>
+      <td>
+        <select onchange="updateStatus(${index}, this.value)">
+          <option value="">Change Status</option>
+          <option value="Approved">Approved</option>
+          <option value="Rejected">Rejected</option>
+          <option value="Pending">Pending</option>
+        </select>
+      </td>
+      <td>
+        <button class="notify" onclick="notifyUser(${index})">Send WhatsApp</button>
+      </td>
+    `;
+  });
+
+  // Initial notification check
+  showNotifications();
+</script>
+
+</body>
+</html>

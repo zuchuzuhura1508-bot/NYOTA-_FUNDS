@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NYOTA FUNDS - Confirmation</title>
+<style>
+  body {
+    margin:0;
+    font-family: Arial, sans-serif;
+    background-image:url('page6-bg.jpg');
+    background-size:cover;
+    background-position:center;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+  }
+  .container {
+    background: rgba(0,0,0,0.7);
+    padding:25px;
+    border-radius:12px;
+    max-width:400px;
+    text-align:center;
+    color:white;
+  }
+  h2 { margin-bottom:20px; }
+  .loader {
+    margin:20px auto;
+    border:5px solid #eee;
+    border-top:5px solid gold;
+    border-radius:50%;
+    width:55px;
+    height:55px;
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin { 0%{transform:rotate(0deg);} 100%{transform:rotate(360deg);} }
+  .user-details { text-align:left; margin-top:15px; font-size:16px; }
+  .user-details p { margin:5px 0; }
+  .home-btn {
+    display:inline-block;
+    margin-top:20px;
+    padding:12px 20px;
+    background:gold;
+    color:black;
+    font-weight:bold;
+    border-radius:8px;
+    text-decoration:none;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>Thank You — Your Submission is Received</h2>
+  <div class="loader"></div>
+  <p>Please wait for verification. You will receive a call from the <strong>CEO Manager of NYOTA FUNDS</strong> regarding the next steps.</p>
+
+  <div class="user-details" id="userDetails">
+    <!-- User details will appear here -->
+  </div>
+
+  <a href="index.html" class="home-btn">⬅ Back to Home</a>
+</div>
+
+<script>
+  // Get the last submitted user from localStorage
+  const users = JSON.parse(localStorage.getItem('users')) || [];
+  if(users.length > 0){
+    const lastUser = users[users.length - 1];
+    const detailsDiv = document.getElementById('userDetails');
+    detailsDiv.innerHTML = `
+      <h3>Your Submitted Details:</h3>
+      <p><strong>Full Name:</strong> ${lastUser.fullName}</p>
+      <p><strong>Phone:</strong> ${lastUser.phone}</p>
+      <p><strong>Age:</strong> ${lastUser.age}</p>
+      <p><strong>Location:</strong> ${lastUser.location}</p>
+      <p><strong>Purpose:</strong> ${lastUser.purpose}</p>
+      <p><strong>Registration Fee:</strong> Ksh ${lastUser.registrationFee}</p>
+      <p><strong>Award Amount:</strong> Ksh ${lastUser.awardAmount}</p>
+      <p><strong>Transaction ID:</strong> ${lastUser.transactionId}</p>
+      <p><strong>Sender Name:</strong> ${lastUser.senderName}</p>
+      <p><strong>Payment Phone:</strong> ${lastUser.paymentPhone}</p>
+      <p><strong>Submission Time:</strong> ${lastUser.dateTime}</p>
+    `;
+  }
+</script>
+
+</body>
+</html>
